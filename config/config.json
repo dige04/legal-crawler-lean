@@ -1,0 +1,77 @@
+{
+  "crawler": {
+    "method": "cloudscraper",
+    "base_url": "https://luatvietnam.vn",
+    "start_page": 1,
+    "end_page": 2745,
+    "workers": 3,
+    "batch_size": 50,
+    "max_retries": 3,
+    "delay": 2
+  },
+  "fetcher": {
+    "method": "cloudscraper",
+    "workers": 2,
+    "batch_size": 100,
+    "max_retries": 3,
+    "delay": 3,
+    "timeout": 45,
+    "user_agents": [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ]
+  },
+  "rag": {
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "semantic": true,
+    "preserve_sections": true,
+    "export_vector_db": true,
+    "embedding_model": "text-embedding-ada-002",
+    "max_tokens": 8192
+  },
+  "storage": {
+    "data_dir": "data",
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "exports_dir": "data/exports",
+    "logs_dir": "logs",
+    "checkpoint_interval": 100
+  },
+  "gdrive": {
+    "enabled": false,
+    "folder_id": null,
+    "sync_interval": 3600,
+    "sync_paths": [
+      "data/raw",
+      "data/processed",
+      "data/exports"
+    ],
+    "exclude_patterns": [
+      "*.tmp",
+      "*.log",
+      ".DS_Store",
+      "*.pyc"
+    ]
+  },
+  "redis": {
+    "enabled": false,
+    "host": "localhost",
+    "port": 6379,
+    "db": 0,
+    "password": null,
+    "ttl": 86400
+  },
+  "monitoring": {
+    "log_level": "INFO",
+    "log_format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "metrics_enabled": true,
+    "metrics_interval": 60
+  },
+  "performance": {
+    "memory_limit_mb": 4096,
+    "cpu_cores": null,
+    "enable_profiling": false
+  }
+}

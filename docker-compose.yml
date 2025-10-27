@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  crawler:
+    build: .
+    container_name: legal-crawler
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    restart: unless-stopped
+    command: python src/run_pipeline.py
+    networks:
+      - crawler-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: legal-crawler-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks:
+      - crawler-network
+
+  scheduler:
+    build: .
+    container_name: legal-crawler-scheduler
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    restart: unless-stopped
+    command: python scripts/scheduler.py
+    networks:
+      - crawler-network
+
+  gdrive-sync:
+    build: .
+    container_name: legal-crawler-gdrive
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+      - SYNC_INTERVAL=3600
+    restart: unless-stopped
+    command: python scripts/sync_gdrive.py --daemon
+    networks:
+      - crawler-network
+
+volumes:
+  redis-data:
+    driver: local
+
+networks:
+  crawler-network:
+    driver: bridge
